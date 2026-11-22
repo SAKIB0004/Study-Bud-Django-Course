@@ -264,20 +264,20 @@ def get_activity(request):
 
 @api_view(['GET'])
 def get_home(request):
-    q = request.query_params.get('q', '')
-
+    q = request.query_params.get('q', '').strip()
 
     rooms = Room.objects.filter(
-        Q(topic__name__icontains=q) |
+        Q(topics__name__icontains=q) |
         Q(name__icontains=q) |
         Q(description__icontains=q)
-    ).distinct()
+    ).distinct().prefetch_related('topics','participants',).select_related('host')
 
     topics = Topic.objects.all()[:5]
 
     room_count = rooms.count()
 
-    room_messages = Message.objects.filter(room__in=rooms).select_related('user', 'room').order_by('-created')[:10]
+    room_messages = Message.objects.filter(room__in=rooms).select_related(
+        'user','room',).order_by('-created')[:10]
 
     room_serializer = RoomSerializer(rooms, many=True)
     topic_serializer = TopicSerializer(topics, many=True)

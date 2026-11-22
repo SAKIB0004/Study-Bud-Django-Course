@@ -1,16 +1,26 @@
-"""
-ASGI config for studybud project.
-
-It exposes the ASGI callable as a module-level variable named ``application``.
-
-For more information on this file, see
-https://docs.djangoproject.com/en/6.1/howto/deployment/asgi/
-"""
-
 import os
-
-from django.core.asgi import get_asgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "studybud.settings")
 
-application = get_asgi_application()
+from django.core.asgi import get_asgi_application
+
+# Initialize Django before importing consumers
+django_asgi_app = get_asgi_application()
+
+from channels.routing import ProtocolTypeRouter, URLRouter
+from channels.security.websocket import OriginValidator
+
+from base.websocket.routing import websocket_urlpatterns
+
+
+application = ProtocolTypeRouter({
+    "http": django_asgi_app,
+
+    "websocket": OriginValidator(
+        URLRouter(websocket_urlpatterns),
+        [
+            "http://localhost:5001",
+            "http://127.0.0.1:5001",
+        ],
+    ),
+})
