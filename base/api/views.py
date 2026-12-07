@@ -143,6 +143,7 @@ def get_rooms(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
 def get_room(request, pk):
     room = get_object_or_404(Room, id=pk)
     serializer = RoomSerializer(room, many=False)
