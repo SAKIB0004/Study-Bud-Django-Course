@@ -29,6 +29,11 @@ def convert_user_roles(apps, schema_editor):
     ).update(role=root_admin_role.pk)
 
 
+
+# import django.db.models.deletion
+# from django.db import migrations, models
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -36,51 +41,84 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Create the Role table.
-        migrations.CreateModel(
-            name="Role",
-            fields=[
-                (
-                    "id",
-                    models.BigAutoField(
-                        auto_created=True,
-                        primary_key=True,
-                        serialize=False,
-                        verbose_name="ID",
-                    ),
+        # BASE_ROLE already exists in Oracle.
+        # Update Django's migration state without recreating the table.
+        migrations.SeparateDatabaseAndState(
+            database_operations=[],
+            state_operations=[
+                migrations.CreateModel(
+                    name="Role",
+                    fields=[
+                        (
+                            "id",
+                            models.BigAutoField(
+                                auto_created=True,
+                                primary_key=True,
+                                serialize=False,
+                                verbose_name="ID",
+                            ),
+                        ),
+                        (
+                            "name",
+                            models.CharField(
+                                choices=[
+                                    ("USER", "User"),
+                                    ("ROOT_ADMIN", "Root Admin"),
+                                ],
+                                max_length=50,
+                                unique=True,
+                            ),
+                        ),
+                        (
+                            "description",
+                            models.TextField(blank=True, null=True),
+                        ),
+                    ],
                 ),
-                (
-                    "name",
-                    models.CharField(
-                        choices=[
-                            ("USER", "User"),
-                            ("ROOT_ADMIN", "Root Admin"),
-                        ],
-                        max_length=50,
-                        unique=True,
-                    ),
-                ),
-                ("description", models.TextField(blank=True, null=True)),
             ],
         ),
 
-        # Convert old role values into Role IDs.
-        # At this point, User.role is still a CharField.
-        migrations.RunPython(
-            convert_user_roles,
-            migrations.RunPython.noop
-        ),
-
-        # Now change the field into a ForeignKey.
-        migrations.AlterField(
-            model_name="user",
-            name="role",
-            field=models.ForeignKey(
-                blank=True,
-                null=True,
-                on_delete=django.db.models.deletion.SET_NULL,
-                related_name="users",
-                to="base.role",
-            ),
+        # BASE_USER is empty, so no existing role values need conversion.
+        # ROLE_ID already exists as a nullable NUMBER column.
+        migrations.SeparateDatabaseAndState(
+            database_operations=[
+                migrations.RunSQL(
+                    sql=[
+                        """
+                        CREATE INDEX "BASE_USER_ROLE_ID_8BB9A7AD"
+                        ON "BASE_USER" ("ROLE_ID")
+                        """,
+                        """
+                        ALTER TABLE "BASE_USER"
+                        ADD CONSTRAINT "BASE_USER_ROLE_ID_8BB9A7AD_F"
+                        FOREIGN KEY ("ROLE_ID")
+                        REFERENCES "BASE_ROLE" ("ID")
+                        DEFERRABLE INITIALLY DEFERRED
+                        """,
+                    ],
+                    reverse_sql=[
+                        """
+                        ALTER TABLE "BASE_USER"
+                        DROP CONSTRAINT "BASE_USER_ROLE_ID_8BB9A7AD_F"
+                        """,
+                        """
+                        DROP INDEX "BASE_USER_ROLE_ID_8BB9A7AD"
+                        """,
+                    ],
+                ),
+            ],
+            state_operations=[
+                migrations.AlterField(
+                    model_name="user",
+                    name="role",
+                    field=models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="users",
+                        to="base.role",
+                    ),
+                ),
+            ],
         ),
     ]

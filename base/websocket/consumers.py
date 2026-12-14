@@ -94,4 +94,6 @@ class AdminNotificationConsumer(AsyncJsonWebsocketConsumer):
             return None
 
     async def send_notification(self, event):
+        print("CONSUMER RECEIVED:", event)
         await self.send_json(event["data"])
+        print("MESSAGE SENT TO ADMIN BROWSER")

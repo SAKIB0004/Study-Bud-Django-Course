@@ -17,18 +17,20 @@ from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env", override=True)
+load_dotenv(BASE_DIR / ".env")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-u@p_xz0)y(wx*9d9t(57(mio&!j)ni3ie2^#^lf+u*nwc&)5xw"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -95,13 +97,49 @@ WSGI_APPLICATION = "studybud.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.sqlite3",
+#         "NAME": BASE_DIR / "db.sqlite3",
+#         "OPTIONS": {
+#             "timeout": 30,
+#         },
+#     }
+# }
+
+
+
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.oracle",
+#         "NAME": os.getenv("ORACLE_DB_NAME"),
+#         "USER": os.getenv("ORACLE_DB_USER"),
+#         "PASSWORD": os.getenv("ORACLE_DB_PASSWORD"),
+#     }
+# }
+
+
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.oracle",
+#         "NAME": os.getenv("ORACLE_DB_NAME"),
+#         "USER": os.getenv("ORACLE_DB_USER"),
+#         "PASSWORD": os.getenv("ORACLE_DB_PASSWORD"),
+#         "HOST": os.getenv("ORACLE_DB_HOST"),
+#         "PORT": os.getenv("ORACLE_DB_PORT"),
+#     }
+# }
+
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-        "OPTIONS": {
-            "timeout": 30,
-        },
+    'default': {
+        'ENGINE': 'django.db.backends.oracle',
+        'NAME': (
+            f"{os.getenv('ORACLE_DB_HOST', '192.168.65.254')}:"
+            f"{os.getenv('ORACLE_DB_PORT', '1521')}/"
+            f"{os.getenv('ORACLE_DB_NAME', 'FREEPDB1')}"
+        ),
+        'USER': os.getenv('ORACLE_DB_USER'),
+        'PASSWORD': os.getenv('ORACLE_DB_PASSWORD'),
     }
 }
 
@@ -192,17 +230,26 @@ SPRING_JWT_SECRET = os.environ.get("SPRING_JWT_SECRET")
 DJANGO_JWT_SECRET = os.environ.get("DJANGO_JWT_SECRET")
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5001",
-    "http://127.0.0.1:5001",
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:5001"
+    ).split(",")
+    if origin.strip()
 ]
 
 
-ADMIN_DEFAULT_USER_PASSWORD = "StudyBuddy@123"
+ADMIN_DEFAULT_USER_PASSWORD = os.getenv(
+    "ADMIN_DEFAULT_USER_PASSWORD"
+)
 
 
 # WebSocket Configuration
 
 ASGI_APPLICATION = "studybud.asgi.application"
+
+REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
+REDIS_PORT = os.getenv("REDIS_PORT", "6379")
 
 CHANNEL_LAYERS = {
     "default": {
@@ -210,9 +257,9 @@ CHANNEL_LAYERS = {
         "CONFIG": {
             "hosts": [
                 {
-                    "address": "redis://127.0.0.1:6379/0",
+                    "address": f"redis://{REDIS_HOST}:{REDIS_PORT}/0",
                     "socket_timeout": None,
-                },
+                }
             ],
         },
     },

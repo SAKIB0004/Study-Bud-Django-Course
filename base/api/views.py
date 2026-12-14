@@ -119,8 +119,7 @@ def get_roles(request):
 # @permission_classes([IsAuthenticated])
 def get_rooms(request):
     if request.method == 'GET':
-        rooms = Room.objects.select_related('host').prefetch_related(
-            'topics','participants').annotate(
+        rooms = Room.objects.annotate(
             participants_total=Count('participants', distinct=True),
             messages_total=Count('message', distinct=True)
         ).order_by('-created')
