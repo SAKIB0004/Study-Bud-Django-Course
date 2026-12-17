@@ -6,6 +6,8 @@ services:
 
     container_name: studybud-backend
 
+    working_dir: /app/backend
+
     ports:
       - "8000:8000"
 
@@ -23,7 +25,7 @@ services:
       - redis
 
     volumes:
-      - .:/app
+      - ./backend:/app/backend
 
     restart: unless-stopped
 
