@@ -4,7 +4,7 @@
 
 The project is built with a React frontend and a Django REST Framework backend. Django Channels and Redis provide real-time WebSocket notifications for administrators, while Oracle Database is used for persistent application data.
 
-**Repository:** <https://github.com/SAKIB0004/Study-Bud-Django-Course>
+**Repository:** <https://github.com/SAKIB0004/studyhub-learning-platform>
 
 ---
 
