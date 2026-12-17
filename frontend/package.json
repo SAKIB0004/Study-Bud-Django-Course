@@ -8,6 +8,8 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^13.5.0",
     "axios": "^1.21.0",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
     "exceljs": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -20,9 +22,9 @@
     "xlsx-js-style": "^1.2.0"
   },
   "scripts": {
-    "start": "set PORT=5001 && react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
+    "start": "cross-env PORT=5001 DOTENV_CONFIG_PATH=../.env node -r dotenv/config ./node_modules/react-scripts/scripts/start.js",
+    "build": "cross-env DOTENV_CONFIG_PATH=../.env node -r dotenv/config ./node_modules/react-scripts/scripts/build.js",
+    "test": "cross-env DOTENV_CONFIG_PATH=../.env node -r dotenv/config ./node_modules/react-scripts/scripts/test.js",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
