@@ -1,4 +1,4 @@
-# StudyBuddy
+# StudyHub – Online Learning and Discussion Platform
 
 **StudyBuddy** is a collaborative study-room application where users can create topic-based rooms, join discussions, exchange messages, and connect with other learners. It includes a separate administration area for managing users, rooms, and topics.
 
